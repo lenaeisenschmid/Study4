@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Study Hub</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 580px; margin: 16px auto; padding: 12px; background: #eef2ff; color: #1e293b; }
+    .header { text-align: center; margin-bottom: 14px; }
+    .header h1 { margin: 0; font-size: 1.55rem; color: #1d4ed8; }
+    .header p { margin: 4px 0 0; font-size: 0.88rem; color: #475569; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 105px; padding: 10px 6px; border: none; border-radius: 10px; background: #cbd5e1; color: #1e293b; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+    .tab-btn.active { background: #2563eb; color: white; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card { background: white; padding: 16px; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.07); margin-bottom: 14px; }
+    h2 { font-size: 1.15rem; margin-top: 0; color: #0f172a; }
+    h3 { font-size: 1rem; margin: 12px 0 6px; color: #1e3a8a; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin: 8px 0 4px; color: #334155; }
+    select, input, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: inherit; }
+    textarea { min-height: 90px; resize: vertical; }
+    button.primary { width: 100%; background: #2563eb; color: white; border: none; padding: 11px; border-radius: 8px; font-size: 0.96rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
+    button.green { width: 100%; background: #16a34a; color: white; border: none; padding: 10px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    button.small { background: #2563eb; color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    button.secondary { background: #64748b; color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; cursor: pointer; white-space: nowrap; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .pill { display: inline-block; background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; margin: 4px 4px 0 0; }
+    .pill.green-pill { background: #dcfce7; color: #166534; }
+    .item { border: 1px solid #e2e8f0; background: #f8fafc; padding: 12px; border-radius: 10px; margin-top: 10px; }
+    .roster-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 12px; border-radius: 10px; margin-top: 8px; font-size: 0.88rem; }
+    .quiz-opt { display: block; width: 100%; text-align: left; background: white; border: 1px solid #cbd5e1; padding: 9px 12px; border-radius: 8px; margin-top: 6px; cursor: pointer; font-size: 0.9rem; }
+    .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; font-weight: 600; }
+    .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; }
+    .chat-box { height: 230px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { padding: 9px 12px; border-radius: 10px; max-width: 85%; font-size: 0.9rem; line-height: 1.4; white-space: pre-wrap; }
+    .msg.user { background: #2563eb; color: white; align-self: flex-end; }
+    .msg.ai { background: #e2e8f0; color: #0f172a; align-self: flex-start; }
+    #timer { font-size: 2.6rem; font-weight: bold; text-align: center; margin: 8px 0; color: #2563eb; }
+    .result { font-weight: bold; color: #16a34a; margin-top: 8px; text-align: center; }
+    hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>&#127891; School Study Hub</h1>
+    <p>Join your class, study teacher test guides, generate AI notes &amp; take quizzes</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('find', this)">&#128269; Find Class</button>
+    <button class="tab-btn" onclick="showTab('learn', this)">&#10024; AI Notes &amp; Quiz</button>
+    <button class="tab-btn" onclick="showTab('tutor', this)">&#129302; AI Tutor</button>
+    <button class="tab-btn" onclick="showTab('teacher', this)">&#128105;&#8205;&#127979; Teachers</button>
+    <button class="tab-btn" onclick="showTab('tools', this)">&#9201; Grades</button>
+  </div>
+
+  <!-- TAB 1: FIND CLASS / JOIN WITH CLASS CODE -->
+  <div id="find" class="section active">
+    <div class="card">
+      <h2>&#128242; Join Your Class With a Class Code</h2>
+      <p style="font-size:0.85rem; color:#475569; margin-top:0;">Enter your name and paste the class code your teacher shared so you join that class roster and see its tests.</p>
+      <label>Your Student Name</label>
+      <input id="studentJoinName" placeholder="e.g. Alex M." />
+      <label>Class Code</label>
+      <div class="row">
+        <input id="joinClassCodeInput" placeholder="Paste class code here..." />
+        <button class="small" onclick="joinClassWithCode()">Join Class</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>&#128269; Find Your Teacher or Joined Class</h2>
+      <input id="teacherSearch" placeholder="Search teacher name, grade, or subject..." oninput="renderClassSearch()" />
+      <div id="classResultsList"></div>
+    </div>
+
+    <div class="card" id="studentStudyView" style="display:none;">
+      <div class="row" style="justify-content:space-between;">
+        <h2 id="studyClassTitle" style="margin:0;">Class Study Hub</h2>
+        <button class="secondary" onclick="document.getElementById('studentStudyView').style.display='none'">Close</button>
+      </div>
+      <p id="studyClassMeta" style="font-size:0.85rem; color:#475569; margin-top:4px;"></p>
+      <div id="studyRosterBanner" class="roster-box"></div>
+      <div id="studyAssessmentsList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: AI NOTES & QUIZ -->
+  <div id="learn" class="section">
+    <div class="card">
+      <h2>&#10024; Generate AI Study Notes</h2>
+      <label>Grade Level</label>
+      <select id="gradeSelect">
+        <option value="Grade 9">Grade 9</option>
+        <option value="Grade 10">Grade 10</option>
+        <option value="Grade 11">Grade 11</option>
+        <option value="Grade 12">Grade 12</option>
+      </select>
+      <label>Subject</label>
+      <select id="subjectSelect">
+        <option value="Science / Biology">Science / Biology</option>
+        <option value="Chemistry">Chemistry</option>
+        <option value="Physics">Physics</option>
+        <option value="Math">Math</option>
+        <option value="Computer Science">Computer Science</option>
+        <option value="History / Geography">History / Geography</option>
+        <option value="English">English</option>
+        <option value="French">French</option>
+      </select>
+      <label>What are you learning right now?</label>
+      <input id="topicInput" placeholder="e.g. Cell Division, Linear Equations, Electricity..." />
+      <button class="primary" onclick="generateNotes()">Generate Study Notes</button>
+    </div>
+
+    <div class="card">
+      <h2>&#128196; Study Notes (AI or Upload Your Own)</h2>
+      <input type="file" id="fileUpload" accept=".txt,.md,.csv" onchange="loadFile(event)" />
+      <textarea id="studyNotes" style="margin-top:8px;" placeholder="Generated notes or your uploaded class notes appear here..."></textarea>
+      <button class="green" onclick="generateQuiz()">&#128221; Generate Practice Quiz From Notes</button>
+    </div>
+
+    <div class="card" id="quizCard" style="display:none;">
+      <h2>Practice Quiz</h2>
+      <div id="quizContainer"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: AI TUTOR -->
+  <div id="tutor" class="section">
+    <div class="card">
+      <h2>&#129302; AI Study Assistant</h2>
+      <div id="chatBox" class="chat-box">
+        <div class="msg ai">Hi! Ask me anything about your homework or the notes you generated!</div>
+      </div>
+      <div class="row">
+        <input id="chatInput" placeholder="Ask a question..." onkeypress="if(event.key==='Enter') askTutor()" />
+        <button class="small" onclick="askTutor()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: TEACHER PORTAL -->
+  <div id="teacher" class="section">
+    <div class="card" id="teacherAuthCard">
+      <h2>&#128105;&#8205;&#127979; Teacher Profile Setup &amp; Login</h2>
+      <label>Teacher Name</label>
+      <input id="tNameInput" placeholder="e.g. Ms. Johnson" />
+      <label>4-Digit PIN (to access your account later)</label>
+      <input id="tPinInput" type="password" maxlength="4" placeholder="e.g. 1234" />
+
+      <hr />
+      <h3>Add Your Classes (Same or Different Grades)</h3>
+      <p style="font-size:0.83rem; color:#475569; margin-top:0;">Pick a grade and type the subject for each class you teach (e.g., Grade 9 Science, then Grade 9 Geography).</p>
+      <label>Class Grade</label>
+      <select id="tClassGradePicker">
+        <option value="Grade 9">Grade 9</option>
+        <option value="Grade 10">Grade 10</option>
+        <option value="Grade 11">Grade 11</option>
+        <option value="Grade 12">Grade 12</option>
+      </select>
+      <label>Subject for This Class</label>
+      <div class="row">
+        <input id="tClassSubjectInput" list="subjectSuggestions" placeholder="Type subject (e.g. Science, Geography)..." />
+        <button class="small" type="button" onclick="addPendingClass()">+ Add Class</button>
+      </div>
+      <datalist id="subjectSuggestions">
+        <option value="Science">
+        <option value="Geography">
+        <option value="Math">
+        <option value="Biology">
+        <option value="Chemistry">
+        <option value="Physics">
+        <option value="English">
+        <option value="History">
+        <option value="French">
+        <option value="Computer Science">
+      </datalist>
+      <div id="tPendingClassesList" style="margin-top:8px;"></div>
+
+      <button class="primary" onclick="saveOrLoginTeacher()">Create Profile / Log In</button>
+    </div>
+
+    <div class="card" id="teacherDashboard" style="display:none;">
+      <div class="row" style="justify-content:space-between;">
+        <h2 id="dashTeacherName" style="margin:0;">Teacher Dashboard</h2>
+        <button class="secondary" onclick="logoutTeacher()">Log Out</button>
+      </div>
+      <p id="dashTeacherInfo" style="font-size:0.86rem; color:#475569; margin-top:4px;"></p>
+
+      <h3>&#128273; Your Classes &amp; Unique Class Codes</h3>
+      <p style="font-size:0.83rem; color:#475569; margin-top:0;">Share each class's unique code with that specific class so students can join.</p>
+      <div id="teacherClassesCards"></div>
+
+      <div class="item" style="background:#f1f5f9;">
+        <strong>&#10133; Add Another Class to Your Profile</strong>
+        <div class="row" style="margin-top:6px;">
+          <select id="dashAddGrade" style="width:38%;">
+            <option value="Grade 9">Grade 9</option>
+            <option value="Grade 10">Grade 10</option>
+            <option value="Grade 11">Grade 11</option>
+            <option value="Grade 12">Grade 12</option>
+          </select>
+          <input id="dashAddSubject" placeholder="Subject (e.g. Geography)" />
+          <button class="small" onclick="addClassInsideDashboard()">+ Add</button>
+        </div>
+      </div>
+
+      <hr />
+      <h3>&#128221; Create a Test, Quiz, or Exam</h3>
+      <label>1. Select Which Class This Test Is For</label>
+      <select id="assessClassSelect" onchange="updateSelectedClassRosterPreview()"></select>
+      <div id="targetClassRosterPreview" class="roster-box"></div>
+
+      <label>2. Assessment Type</label>
+      <select id="assessType">
+        <option value="Quiz">Quiz</option>
+        <option value="Unit Test">Unit Test</option>
+        <option value="Exam">Exam</option>
+      </select>
+
+      <label>3. Title &amp; Date</label>
+      <input id="assessTitle" placeholder="e.g. Unit 2 Ecology Test - Oct 15" />
+
+      <label>4. What's on the Test? (Topics &amp; Study Checklist)</label>
+      <textarea id="assessTopics" placeholder="List the chapters, terms, and skills students need to study..."></textarea>
+
+      <h3>&#10067; Add Practice Questions for This Test</h3>
+      <input id="pqQuestion" placeholder="Type a practice question..." style="margin-bottom:6px;" />
+      <input id="pqOpt0" placeholder="Option A" style="margin-bottom:4px;" />
+      <input id="pqOpt1" placeholder="Option B" style="margin-bottom:4px;" />
+      <input id="pqOpt2" placeholder="Option C" style="margin-bottom:4px;" />
+      <input id="pqOpt3" placeholder="Option D" style="margin-bottom:6px;" />
+      <div class="row">
+        <select id="pqCorrect">
+          <option value="0">Correct: Option A</option>
+          <option value="1">Correct: Option B</option>
+          <option value="2">Correct: Option C</option>
+          <option value="3">Correct: Option D</option>
+        </select>
+        <button class="small" type="button" onclick="addDraftQuestion()">+ Add Question</button>
+      </div>
+      <button class="secondary" type="button" style="width:100%; margin-top:8px;" onclick="aiGenerateTeacherQuestions()">&#10024; Auto-Generate 3 Questions From "What's on the Test"</button>
+      <div id="draftQuestionsList" style="margin-top:8px; font-size:0.88rem;"></div>
+
+      <button class="green" onclick="publishAssessment()">Publish Test / Quiz to Selected Class</button>
+
+      <hr />
+      <h3>&#128203; Published Tests &amp; Quizzes by Class</h3>
+      <div id="teacherPublishedList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: TIMER & GRADES -->
+  <div id="tools" class="section">
+    <div class="card" style="text-align:center;">
+      <h2>&#9201; Focus Timer</h2>
+      <div id="timer">25:00</div>
+      <button class="small" onclick="startTimer()">Start</button>
+      <button class="secondary" onclick="resetTimer()">Reset</button>
+    </div>
+
+    <div class="card">
+      <h2>&#128202; Grade &amp; Exam Calculator</h2>
+      <div class="row">
+        <input id="pointsEarned" type="number" placeholder="Score (e.g. 22)" />
+        <input id="pointsTotal" type="number" placeholder="Out of (e.g. 25)" />
+      </div>
+      <button class="primary" onclick="calcTest()">Calculate Test %</button>
+      <div id="testResult" class="result"></div>
+      <hr />
+      <input id="currentGrade" type="number" placeholder="Current grade % (e.g. 82)" style="margin-bottom:6px;" />
+      <input id="targetGrade" type="number" placeholder="Target grade % (e.g. 85)" style="margin-bottom:6px;" />
+      <input id="examWeight" type="number" placeholder="Exam weight % (e.g. 30)" />
+      <button class="primary" onclick="calcExam()">What Do I Need on the Exam?</button>
+      <div id="examResult" class="result"></div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+      if (id === 'find') renderClassSearch();
+    }
+
+    async function callAI(prompt) {
+      const url = 'https://text.pollinations.ai/' + encodeURIComponent(prompt);
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('AI unavailable');
+      return await res.text();
+    }
+
+    async function generateNotes() {
+      const grade = document.getElementById('gradeSelect').value;
+      const subject = document.getElementById('subjectSelect').value;
+      const topic = document.getElementById('topicInput').value.trim();
+      if (!topic) return alert('Type a topic first!');
+      const box = document.getElementById('studyNotes');
+      box.value = 'Generating ' + grade + ' ' + subject + ' notes on ' + topic + '...';
+      try {
+        const prompt = 'Write clear, bullet-point study notes for a ' + grade + ' ' + subject + ' student about "' + topic + '". Include key terms, main ideas, and 1 example. Plain text only.';
+        const reply = await callAI(prompt);
+        box.value = reply.trim();
+      } catch (e) {
+        box.value = '- Topic: ' + topic + ' (' + grade + ' ' + subject + ')\n- Review key vocabulary, main concepts, and 3 practice problems from class.';
+      }
+    }
+
+    function loadFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) { document.getElementById('studyNotes').value = e.target.result; };
+      reader.readAsText(file);
+    }
+
+    async function generateQuiz() {
+      const notes = document.getElementById('studyNotes').value.trim();
+      if (!notes || notes.startsWith('Generating')) return alert('Generate or paste study notes first!');
+      const card = document.getElementById('quizCard');
+      const container = document.getElementById('quizContainer');
+      card.style.display = 'block';
+      container.innerHTML = 'Creating quiz questions from your notes...';
+      try {
+        const prompt = 'Create 4 multiple choice questions based ONLY on these notes. Reply ONLY with a JSON array like [{"q":"Question?","options":["A","B","C","D"],"answer":0}]. Notes: ' + notes.slice(0, 1800);
+        const raw = await callAI(prompt);
+        const s = raw.indexOf('[');
+        const e = raw.lastIndexOf(']');
+        const questions = JSON.parse(raw.slice(s, e + 1));
+        renderInteractiveQuiz(questions, container);
+      } catch (e) {
+        container.innerHTML = 'Could not build quiz right now - tap Generate Practice Quiz again!';
+      }
+    }
+
+    function renderInteractiveQuiz(questions, container) {
+      container.innerHTML = '';
+      questions.forEach(function(item, idx) {
+        const div = document.createElement('div');
+        div.className = 'item';
+        const title = document.createElement('strong');
+        title.textContent = (idx + 1) + '. ' + item.q;
+        div.appendChild(title);
+        item.options.forEach(function(opt, oIdx) {
+          const btn = document.createElement('button');
+          btn.className = 'quiz-opt';
+          btn.textContent = opt;
+          btn.onclick = function() {
+            if (oIdx === item.answer) btn.classList.add('correct');
+            else {
+              btn.classList.add('wrong');
+              const opts = div.querySelectorAll('.quiz-opt');
+              if (opts[item.answer]) opts[item.answer].classList.add('correct');
+            }
+          };
+          div.appendChild(btn);
+        });
+        container.appendChild(div);
+      });
+    }
+
+    async function askTutor() {
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (!q) return;
+      const chat = document.getElementById('chatBox');
+      const uDiv = document.createElement('div');
+      uDiv.className = 'msg user';
+      uDiv.textContent = q;
+      chat.appendChild(uDiv);
+      input.value = '';
+      const aDiv = document.createElement('div');
+      aDiv.className = 'msg ai';
+      aDiv.textContent = 'Thinking...';
+      chat.appendChild(aDiv);
+      chat.scrollTop = chat.scrollHeight;
+      try {
+        const notes = document.getElementById('studyNotes').value.trim();
+        const prompt = (notes ? 'Notes context: ' + notes.slice(0, 1000) + '. ' : '') + 'Answer this high school student question simply and clearly: ' + q;
+        const reply = await callAI(prompt);
+        aDiv.textContent = reply.trim();
+      } catch (e) {
+        aDiv.textContent = 'AI tutor is busy right now - try asking again in a second!';
+      }
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    // TEACHER & MULTI-CLASS SYSTEM
+    let teachers = JSON.parse(localStorage.getItem('schoolTeachersV2') || '[]');
+    let pendingClasses = [];
+    let activeTeacherId = null;
+    let draftQuestions = [];
+
+    function saveTeachers() {
+      localStorage.setItem('schoolTeachersV2', JSON.stringify(teachers));
+    }
+
+    function makeShortCode(grade, subject) {
+      const gPart = grade.replace(/[^0-9]/g, '') || '9';
+      const sPart = subject.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 4) || 'CLS';
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return 'G' + gPart + '-' + sPart + '-' + rand;
+    }
+
+    function addPendingClass() {
+      const grade = document.getElementById('tClassGradePicker').value;
+      const subject = document.getElementById('tClassSubjectInput').value.trim();
+      if (!subject) return alert('Type the subject for this class first (e.g. Science or Geography)!');
+      const exists = pendingClasses.some(function(c) {
+        return c.grade === grade && c.subject.toLowerCase() === subject.toLowerCase();
+      });
+      if (exists) return alert('You already added ' + grade + ' - ' + subject + '!');
+      pendingClasses.push({
+        classId: 'cls_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        grade: grade,
+        subject: subject,
+        shortCode: makeShortCode(grade, subject),
+        students: [],
+        assessments: []
+      });
+      document.getElementById('tClassSubjectInput').value = '';
+      renderPendingClasses();
+    }
+
+    function renderPendingClasses() {
+      document.getElementById('tPendingClassesList').innerHTML = pendingClasses.map(function(c, idx) {
+        return '<span class="pill">' + c.grade + ' - ' + c.subject + ' (' + c.shortCode + ') <span style="cursor:pointer;margin-left:4px;" onclick="removePendingClass(' + idx + ')">&#10005;</span></span>';
+      }).join('');
+    }
+
+    function removePendingClass(idx) {
+      pendingClasses.splice(idx, 1);
+      renderPendingClasses();
+    }
+
+    function saveOrLoginTeacher() {
+      const name = document.getElementById('tNameInput').value.trim();
+      const pin = document.getElementById('tPinInput').value.trim();
+      if (!name || !pin) return alert('Enter your name and a 4-digit PIN!');
+
+      let existing = teachers.find(function(t) { return t.name.toLowerCase() === name.toLowerCase(); });
+      if (existing) {
+        if (existing.pin !== pin) return alert('Incorrect PIN for ' + existing.name + '!');
+        if (pendingClasses.length) {
+          pendingClasses.forEach(function(pc) {
+            const dup = existing.classes.some(function(ec) {
+              return ec.grade === pc.grade && ec.subject.toLowerCase() === pc.subject.toLowerCase();
+            });
+            if (!dup) existing.classes.push(pc);
+          });
+        }
+      } else {
+        const quickSubj = document.getElementById('tClassSubjectInput').value.trim();
+        if (!pendingClasses.length && quickSubj) {
+          addPendingClass();
+        }
+        if (!pendingClasses.length) {
+          return alert('Add at least one class (pick a grade, type a subject, and tap + Add Class)!');
+        }
+        existing = {
+          id: Date.now(),
+          name: name,
+          pin: pin,
+          classes: pendingClasses.slice()
+        };
+        teachers.push(existing);
+      }
+      pendingClasses = [];
+      renderPendingClasses();
+      saveTeachers();
+      activeTeacherId = existing.id;
+      openTeacherDashboard();
+    }
+
+    function openTeacherDashboard() {
+      const t = teachers.find(function(x) { return x.id === activeTeacherId; });
+      if (!t) return;
+      document.getElementById('teacherAuthCard').style.display = 'none';
+      document.getElementById('teacherDashboard').style.display = 'block';
+      document.getElementById('dashTeacherName').innerHTML = '&#128075; ' + t.name;
+      document.getElementById('dashTeacherInfo').textContent = t.classes.length + ' active class' + (t.classes.length === 1 ? '' : 'es');
+      renderTeacherClassesAndDropdown(t);
+      renderTeacherPublished(t);
+    }
+
+    function logoutTeacher() {
+      activeTeacherId = null;
+      pendingClasses = [];
+      draftQuestions = [];
+      document.getElementById('teacherAuthCard').style.display = 'block';
+      document.getElementById('teacherDashboard').style.display = 'none';
+    }
+
+    function addClassInsideDashboard() {
+      const t = teachers.find(function(x) { return x.id === activeTeacherId; });
+      if (!t) return;
+      const grade = document.getElementById('dashAddGrade').value;
+      const subject = document.getElementById('dashAddSubject').value.trim();
+      if (!subject) return alert('Type the subject for this new class!');
+      t.classes.push({
+        classId: 'cls_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        grade: grade,
+        subject: subject,
+        shortCode: makeShortCode(grade, subject),
+        students: [],
+        assessments: []
+      });
+      document.getElementById('dashAddSubject').value = '';
+      saveTeachers();
+      openTeacherDashboard();
+    }
+
+    function buildClassSharePayload(teacher, cls) {
+      const payload = {
+        teacherName: teacher.name,
+        classId: cls.classId,
+        grade: cls.grade,
+        subject: cls.subject,
+        shortCode: cls.shortCode,
+        students: cls.students,
+        assessments: cls.assessments
+      };
+      return cls.shortCode + '::' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    }
+
+    function renderTeacherClassesAndDropdown(t) {
+      const cardsBox = document.getElementById('teacherClassesCards');
+      const select = document.getElementById('assessClassSelect');
+      cardsBox.innerHTML = '';
+      select.innerHTML = '';
+
+      t.classes.forEach(function(cls) {
+        const opt = document.createElement('option');
+        opt.value = cls.classId;
+        opt.textContent = cls.grade + ' - ' + cls.subject + ' (' + cls.students.length + ' students)';
+        select.appendChild(opt);
+
+        const fullCode = buildClassSharePayload(t, cls);
+        const div = document.createElement('div');
+        div.className = 'item';
+        const rosterText = cls.students.length ? cls.students.join(', ') : 'No students joined yet';
+        div.innerHTML =
+          '<div class="row" style="justify-content:space-between;">' +
+            '<div><strong>' + cls.grade + ' - ' + cls.subject + '</strong><br><span class="pill">' + cls.shortCode + '</span></div>' +
+            '<button class="small" type="button">Copy Class Code</button>' +
+          '</div>' +
+          '<p style="margin:8px 0 0; font-size:0.84rem; color:#334155;"><strong>Students in class (' + cls.students.length + '):</strong> ' + rosterText + '</p>';
+        div.querySelector('button').onclick = function() {
+          if (navigator.clipboard) navigator.clipboard.writeText(fullCode);
+          prompt('Share this class code with your ' + cls.grade + ' ' + cls.subject + ' students:', fullCode);
+        };
+        cardsBox.appendChild(div);
+      });
+
+      updateSelectedClassRosterPreview();
+    }
+
+    function updateSelectedClassRosterPreview() {
+      const t = teachers.find(function(x) { return x.id === activeTeacherId; });
+      const preview = document.getElementById('targetClassRosterPreview');
+      if (!t || !t.classes.length) {
+        preview.textContent = 'Add a class above first.';
+        return;
+      }
+      const selectedId = document.getElementById('assessClassSelect').value;
+      const cls = t.classes.find(function(c) { return c.classId === selectedId; }) || t.classes[0];
+      if (!cls.students.length) {
+        preview.innerHTML = '<strong>Target Class:</strong> ' + cls.grade + ' - ' + cls.subject + '<br><span style="color:#475569;">No students have joined this class code yet (students who join later will still see this test).</span>';
+      } else {
+        preview.innerHTML = '<strong>Sending to ' + cls.grade + ' - ' + cls.subject + ' (' + cls.students.length + ' students):</strong><br>' +
+          cls.students.map(function(s) { return '<span class="pill green-pill">&#128100; ' + s + '</span>'; }).join('');
+      }
+    }
+
+    function addDraftQuestion() {
+      const q = document.getElementById('pqQuestion').value.trim();
+      const opts = [
+        document.getElementById('pqOpt0').value.trim(),
+        document.getElementById('pqOpt1').value.trim(),
+        document.getElementById('pqOpt2').value.trim(),
+        document.getElementById('pqOpt3').value.trim()
+      ];
+      const ans = parseInt(document.getElementById('pqCorrect').value, 10);
+      if (!q || opts.some(function(o) { return !o; })) return alert('Fill in the question and all 4 options!');
+      draftQuestions.push({ q: q, options: opts, answer: ans });
+      document.getElementById('pqQuestion').value = '';
+      document.getElementById('pqOpt0').value = '';
+      document.getElementById('pqOpt1').value = '';
+      document.getElementById('pqOpt2').value = '';
+      document.getElementById('pqOpt3').value = '';
+      renderDraftQuestions();
+    }
+
+    async function aiGenerateTeacherQuestions() {
+      const topics = document.getElementById('assessTopics').value.trim();
+      if (!topics) return alert('Write what is on the test first!');
+      const list = document.getElementById('draftQuestionsList');
+      list.textContent = 'Generating 3 practice questions...';
+      try {
+        const prompt = 'Create 3 multiple choice questions for high school students studying: ' + topics + '. Reply ONLY with JSON array: [{"q":"Question?","options":["A","B","C","D"],"answer":0}]';
+        const raw = await callAI(prompt);
+        const qs = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1));
+        draftQuestions = draftQuestions.concat(qs);
+        renderDraftQuestions();
+      } catch (e) {
+        list.textContent = 'Could not auto-generate right now - you can add questions manually above!';
+      }
+    }
+
+    function renderDraftQuestions() {
+      document.getElementById('draftQuestionsList').innerHTML = draftQuestions.map(function(item, i) {
+        return '<div class="pill">&#9989; Q' + (i + 1) + ': ' + item.q + '</div>';
+      }).join('');
+    }
+
+    function publishAssessment() {
+      const t = teachers.find(function(x) { return x.id === activeTeacherId; });
+      if (!t) return;
+      const selectedId = document.getElementById('assessClassSelect').value;
+      const cls = t.classes.find(function(c) { return c.classId === selectedId; });
+      if (!cls) return alert('Select a class first!');
+      const type = document.getElementById('assessType').value;
+      const title = document.getElementById('assessTitle').value.trim();
+      const topics = document.getElementById('assessTopics').value.trim();
+      if (!title || !topics) return alert('Enter a title and what is on the test!');
+
+      cls.assessments.unshift({
+        id: Date.now(),
+        type: type,
+        title: title,
+        topics: topics,
+        questions: draftQuestions.slice()
+      });
+      saveTeachers();
+      document.getElementById('assessTitle').value = '';
+      document.getElementById('assessTopics').value = '';
+      draftQuestions = [];
+      renderDraftQuestions();
+      renderTeacherClassesAndDropdown(t);
+      renderTeacherPublished(t);
+      alert('Published to ' + cls.grade + ' - ' + cls.subject + '!');
+    }
+
+    function renderTeacherPublished(t) {
+      const box = document.getElementById('teacherPublishedList');
+      let html = '';
+      t.classes.forEach(function(cls) {
+        cls.assessments.forEach(function(a) {
+          html += '<div class="item"><span class="pill">' + cls.grade + ' - ' + cls.subject + '</span> <strong>[' + a.type + '] ' + a.title + '</strong><p style="margin:6px 0; font-size:0.88rem; white-space:pre-wrap;">' + a.topics + '</p><small>' + a.questions.length + ' practice questions</small></div>';
+        });
+      });
+      box.innerHTML = html || '<p style="font-size:0.85rem; color:#64748b;">No tests or quizzes posted yet.</p>';
+    }
+
+    // STUDENT JOIN & SEARCH
+    function joinClassWithCode() {
+      const studentName = document.getElementById('studentJoinName').value.trim();
+      const raw = document.getElementById('joinClassCodeInput').value.trim();
+      if (!studentName) return alert('Enter your name first so your teacher sees you on the class roster!');
+      if (!raw) return alert('Paste the class code from your teacher!');
+
+      let foundTeacher = null;
+      let foundClass = null;
+      teachers.forEach(function(t) {
+        t.classes.forEach(function(c) {
+          if (c.shortCode.toLowerCase() === raw.toLowerCase() || raw.startsWith(c.shortCode + '::')) {
+            foundTeacher = t;
+            foundClass = c;
+          }
+        });
+      });
+
+      if (raw.indexOf('::') !== -1) {
+        try {
+          const encoded = raw.split('::')[1];
+          const data = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+          let t = teachers.find(function(x) { return x.name.toLowerCase() === data.teacherName.toLowerCase(); });
+          if (!t) {
+            t = { id: Date.now(), name: data.teacherName, pin: '0000', classes: [] };
+            teachers.push(t);
+          }
+          let cls = t.classes.find(function(c) { return c.classId === data.classId || c.shortCode === data.shortCode; });
+          if (!cls) {
+            cls = {
+              classId: data.classId,
+              grade: data.grade,
+              subject: data.subject,
+              shortCode: data.shortCode,
+              students: data.students || [],
+              assessments: data.assessments || []
+            };
+            t.classes.push(cls);
+          } else {
+            cls.assessments = data.assessments || cls.assessments;
+            (data.students || []).forEach(function(s) {
+              if (!cls.students.includes(s)) cls.students.push(s);
+            });
+          }
+          foundTeacher = t;
+          foundClass = cls;
+        } catch (e) {
+          return alert('Invalid class code - make sure you copied the whole code!');
+        }
+      }
+
+      if (!foundClass) {
+        return alert('Class code not found! Make sure you pasted the full code from your teacher.');
+      }
+
+      const alreadyIn = foundClass.students.some(function(s) { return s.toLowerCase() === studentName.toLowerCase(); });
+      if (!alreadyIn) foundClass.students.push(studentName);
+      saveTeachers();
+
+      document.getElementById('joinClassCodeInput').value = '';
+      renderClassSearch();
+      openStudentClassView(foundTeacher, foundClass);
+      alert('You joined ' + foundTeacher.name + ' - ' + foundClass.grade + ' ' + foundClass.subject + '!');
+    }
+
+    function renderClassSearch() {
+      const q = document.getElementById('teacherSearch').value.trim().toLowerCase();
+      const box = document.getElementById('classResultsList');
+      box.innerHTML = '';
+      let count = 0;
+
+      teachers.forEach(function(t) {
+        t.classes.forEach(function(cls) {
+          const hay = (t.name + ' ' + cls.grade + ' ' + cls.subject + ' ' + cls.shortCode).toLowerCase();
+          if (hay.includes(q)) {
+            count++;
+            const row = document.createElement('div');
+            row.className = 'item row';
+            row.style.justifyContent = 'space-between';
+            row.innerHTML =
+              '<div><strong>' + t.name + ' - ' + cls.grade + ' ' + cls.subject + '</strong><br>' +
+              '<small style="color:#475569;">Code: ' + cls.shortCode + ' | ' + cls.students.length + ' students | ' + cls.assessments.length + ' tests/quizzes</small></div>';
+            const btn = document.createElement('button');
+            btn.className = 'small';
+            btn.textContent = 'Study';
+            btn.onclick = function() { openStudentClassView(t, cls); };
+            row.appendChild(btn);
+            box.appendChild(row);
+          }
+        });
+      });
+
+      if (!count) {
+        box.innerHTML = '<p style="font-size:0.86rem; color:#64748b; margin-top:10px;">No classes found yet. Paste a Class Code above or create a teacher profile in the <strong>Teachers</strong> tab!</p>';
+      }
+    }
+
+    function openStudentClassView(t, cls) {
+      const view = document.getElementById('studentStudyView');
+      view.style.display = 'block';
+      document.getElementById('studyClassTitle').textContent = t.name + ' - ' + cls.grade + ' ' + cls.subject;
+      document.getElementById('studyClassMeta').textContent = 'Class Code: ' + cls.shortCode;
+      document.getElementById('studyRosterBanner').innerHTML =
+        '<strong>Class Roster (' + cls.students.length + ' students):</strong> ' +
+        (cls.students.length ? cls.students.join(', ') : 'No students joined yet');
+
+      const list = document.getElementById('studyAssessmentsList');
+      list.innerHTML = '';
+      if (!cls.assessments.length) {
+        list.innerHTML = '<p style="font-size:0.86rem; color:#64748b; margin-top:10px;">No tests or quizzes posted for this class yet.</p>';
+        return;
+      }
+      cls.assessments.forEach(function(a) {
+        const card = document.createElement('div');
+        card.className = 'item';
+        card.innerHTML = '<strong>&#128204; ' + a.type + ': ' + a.title + '</strong><p style="margin:6px 0; font-size:0.9rem; white-space:pre-wrap;"><strong>What is on it:</strong>\n' + a.topics + '</p>';
+        if (a.questions && a.questions.length) {
+          const qWrap = document.createElement('div');
+          qWrap.style.marginTop = '8px';
+          renderInteractiveQuiz(a.questions, qWrap);
+          card.appendChild(qWrap);
+        }
+        list.appendChild(card);
+      });
+      view.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // TIMER & GRADES
+    let time = 25 * 60, interval = null;
+    function updateDisplay() {
+      const m = String(Math.floor(time / 60)).padStart(2, '0');
+      const s = String(time % 60).padStart(2, '0');
+      document.getElementById('timer').textContent = m + ':' + s;
+    }
+    function startTimer() {
+      if (interval) return;
+      interval = setInterval(function() {
+        if (time > 0) { time--; updateDisplay(); }
+        else { clearInterval(interval); interval = null; alert("Time's up! Take a 5-minute break."); }
+      }, 1000);
+    }
+    function resetTimer() { clearInterval(interval); interval = null; time = 25 * 60; updateDisplay(); }
+
+    function calcTest() {
+      const earned = parseFloat(document.getElementById('pointsEarned').value);
+      const total = parseFloat(document.getElementById('pointsTotal').value);
+      if (!total || total <= 0 || isNaN(earned)) return document.getElementById('testResult').textContent = 'Enter valid numbers.';
+      document.getElementById('testResult').textContent = 'Score: ' + ((earned / total) * 100).toFixed(1) + '%';
+    }
+    function calcExam() {
+      const curr = parseFloat(document.getElementById('currentGrade').value);
+      const target = parseFloat(document.getElementById('targetGrade').value);
+      const weight = parseFloat(document.getElementById('examWeight').value);
+      if (isNaN(curr) || isNaN(target) || !weight || weight <= 0 || weight >= 100) return document.getElementById('examResult').textContent = 'Enter valid percentages.';
+      const w = weight / 100;
+      document.getElementById('examResult').textContent = 'You need ' + ((target - curr * (1 - w)) / w).toFixed(1) + '% on the exam!';
+    }
+
+    renderClassSearch();
+  </script>
+</body>
+</html>
